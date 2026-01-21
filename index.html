@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Podcasts</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Font: Manrope -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@200;300;400;500&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --base-teal: #115e59;
+        }
+        body {
+            font-family: 'Manrope', sans-serif;
+            background-color: var(--base-teal);
+            color: white;
+            margin: 0;
+            overflow: hidden;
+        }
+
+        /* The "Vibe" Layer: Grainy Texture Overlay */
+        .grain {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 50;
+            opacity: 0.45;
+            filter: contrast(150%) brightness(100%);
+        }
+
+        .view {
+            transition: opacity 0.6s cubic-bezier(0.4, 0, 0.2, 1), transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .view.hidden {
+            opacity: 0;
+            pointer-events: none;
+            transform: scale(0.98);
+        }
+        .view.visible {
+            opacity: 1;
+            pointer-events: auto;
+            transform: scale(1);
+        }
+
+        /* RedCircle Customization Overrides */
+        .redcircle-link:link, .redcircle-link:visited, .redcircle-link:hover, .redcircle-link:active {
+            color: #5eead4 !important;
+            text-decoration: none;
+        }
+        
+        .player-container {
+            max-width: 650px;
+            width: 90%;
+        }
+
+        /* Elegant Hover Underline */
+        .hover-underline {
+            position: relative;
+            display: inline-block;
+        }
+        .hover-underline::after {
+            content: '';
+            position: absolute;
+            width: 100%;
+            transform: scaleX(0);
+            height: 1px;
+            bottom: -4px;
+            left: 0;
+            background-color: currentColor;
+            transform-origin: bottom right;
+            transition: transform 0.4s ease-out;
+        }
+        .hover-underline:hover::after {
+            transform: scaleX(1);
+            transform-origin: bottom left;
+        }
+    </style>
+</head>
+<body class="antialiased min-h-screen relative">
+
+    <!-- Background Grain -->
+    <svg class="grain" xmlns="http://www.w3.org/2000/svg">
+        <filter id="noiseFilter">
+            <feTurbulence type="fractalNoise" baseFrequency="0.65" numOctaves="3" stitchTiles="stitch" />
+        </filter>
+        <rect width="100%" height="100%" filter="url(#noiseFilter)" />
+    </svg>
+
+    <!-- View 1: Homepage -->
+    <div id="home-view" class="view visible absolute inset-0 z-10">
+        <div class="flex items-end h-full p-10 sm:p-16 lg:p-24">
+            <h1 id="to-list" class="text-xl sm:text-2xl font-extralight text-teal-100 cursor-pointer hover:text-white transition-all duration-700 tracking-[0.15em] hover-underline">
+                here my podcasts live
+            </h1>
+        </div>
+    </div>
+
+    <!-- View 2: Podcast List -->
+    <div id="list-view" class="view hidden absolute inset-0 z-20">
+        <div class="relative h-full p-10 sm:p-16 lg:p-24 flex flex-col">
+            <button id="back-to-home" class="w-fit text-[10px] font-light text-teal-400 hover:text-white transition-colors duration-300 tracking-[0.4em] uppercase mb-20">
+                [ return ]
+            </button>
+
+            <div class="flex-grow flex flex-col justify-center">
+                <div class="max-w-3xl">
+                    <span class="text-[10px] font-medium text-teal-500 uppercase tracking-[0.5em] mb-4 block">Catalogue / Index</span>
+                    <ul class="space-y-10">
+                        <li>
+                            <button id="to-player" class="group text-3xl sm:text-5xl font-extralight text-teal-50 hover:text-teal-200 transition-all duration-500 text-left leading-tight block">
+                                <span class="text-xs text-teal-500 mr-4 font-mono">01.</span>
+                                <span class="hover-underline">Individuality & intensity</span>
+                            </button>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- View 3: Player View -->
+    <div id="player-view" class="view hidden absolute inset-0 z-30 overflow-y-auto">
+        <div class="relative min-h-full p-10 sm:p-16 lg:p-24 flex flex-col">
+            <button id="back-to-list" class="w-fit text-[10px] font-light text-teal-400 hover:text-white transition-colors duration-300 tracking-[0.4em] uppercase mb-12">
+                [ index ]
+            </button>
+
+            <div class="flex-grow flex flex-col justify-center items-center">
+                <div class="player-container">
+                    <div class="mb-12">
+                        <span class="text-[10px] font-mono text-teal-500 tracking-widest uppercase mb-2 block">Archive Ref: P-001 / Jan 2026</span>
+                        <h3 class="text-2xl sm:text-3xl font-extralight text-white tracking-wide">Individuality & intensity</h3>
+                    </div>
+                    
+                    <!-- RedCircle Embed Mount -->
+                    <div id="player-mount" class="bg-teal-900/30 p-4 rounded-sm backdrop-blur-sm border border-white/5 shadow-2xl min-h-[150px] flex flex-col justify-center">
+                        <div class="redcirclePlayer-ddefe3a5-28b6-4d2a-ab97-2be154750248"></div>
+                        <p id="player-status" class="mt-4 font-mono text-[9px] text-teal-400/60 uppercase tracking-widest">
+                            Loading player...
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- RedCircle script with explicit onload -->
+    <script 
+        async 
+        defer 
+        onload="tryInitPlayer()"
+        src="https://api.podcache.net/embedded-player/sh/30f35255-1157-4a79-a4bc-8c00f109bbdc/ep/ddefe3a5-28b6-4d2a-ab97-2be154750248">
+    </script>
+
+    <script>
+        const views = {
+            home: document.getElementById('home-view'),
+            list: document.getElementById('list-view'),
+            player: document.getElementById('player-view')
+        };
+
+        const buttons = {
+            toList: document.getElementById('to-list'),
+            toPlayer: document.getElementById('to-player'),
+            backHome: document.getElementById('back-to-home'),
+            backList: document.getElementById('back-to-list')
+        };
+
+        function tryInitPlayer() {
+            const statusText = document.getElementById('player-status');
+            if (typeof redcircleIframe === 'function') {
+                redcircleIframe();
+                if (statusText) {
+                    statusText.innerHTML = 'Powered by <a class="redcircle-link" href="https://redcircle.com?utm_source=rc_embedded_player&utm_medium=web&utm_campaign=embedded_v1">RedCircle</a>';
+                }
+            } else {
+                // If script arrived but function isn't ready, retry briefly
+                setTimeout(tryInitPlayer, 100);
+            }
+        }
+
+        function switchView(target) {
+            Object.values(views).forEach(v => {
+                v.classList.remove('visible');
+                v.classList.add('hidden');
+            });
+            views[target].classList.remove('hidden');
+            views[target].classList.add('visible');
+            
+            if (target === 'player') {
+                tryInitPlayer();
+            }
+        }
+
+        buttons.toList.onclick = () => switchView('list');
+        buttons.toPlayer.onclick = () => switchView('player');
+        buttons.backHome.onclick = () => switchView('home');
+        buttons.backList.onclick = () => switchView('list');
+
+        // Final fallback for local file loading
+        window.addEventListener('load', tryInitPlayer);
+    </script>
+</body>
+</html>
